@@ -1,8 +1,8 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT
 
-//go:build linux || darwin || freebsd || netbsd || openbsd
-// +build linux darwin freebsd netbsd openbsd
+//go:build linux || darwin || freebsd || netbsd || openbsd || haiku
+// +build linux darwin freebsd netbsd openbsd haiku
 
 package tail
 
