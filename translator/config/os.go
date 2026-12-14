@@ -15,6 +15,7 @@ const (
 	OS_TYPE_LINUX   = "linux"
 	OS_TYPE_WINDOWS = "windows"
 	OS_TYPE_DARWIN  = "darwin"
+	OS_TYPE_HAIKU   = "haiku"
 )
 
 func ToValidOs(os string) string {
@@ -24,6 +25,10 @@ func ToValidOs(os string) string {
 	}
 
 	formattedOs := strings.ToLower(os)
+	// Haiku takes the Linux config rules: Unix paths, no Windows event logs.
+	if formattedOs == OS_TYPE_HAIKU {
+		return OS_TYPE_LINUX
+	}
 	for _, val := range supportedOs {
 		if formattedOs == val {
 			return formattedOs
