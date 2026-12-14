@@ -13,3 +13,7 @@ golang.org/x/sys unix/asm_haiku_arm64.s golang.org/x/sys/unix/asm_haiku_arm64.s
 github.com/mattn/go-isatty isatty_haiku.go github.com/mattn/go-isatty/isatty_haiku.go
 # mmap-go: the unix implementation, tagged haiku
 github.com/edsrzf/mmap-go mmap_haiku.go github.com/edsrzf/mmap-go/mmap_haiku.go
+# prometheus: flock(2) lock file; statfs without f_type (REPLACES two files)
+github.com/prometheus/prometheus tsdb/fileutil/flock_haiku.go github.com/prometheus/prometheus/tsdb/fileutil/flock_haiku.go
+github.com/prometheus/prometheus util/runtime/statfs_default.go github.com/prometheus/prometheus/util/runtime/statfs_default.go
+github.com/prometheus/prometheus util/runtime/statfs.go github.com/prometheus/prometheus/util/runtime/statfs.go
