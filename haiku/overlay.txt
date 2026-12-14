@@ -1,0 +1,8 @@
+# Haiku build overlay for amazon-cloudwatch-agent (felipedbene/Haiku-Graviton#1205).
+#
+# One line per file: <module> <path in module> <file under haiku/overlay/>.
+# haiku/build.sh copies each listed module from the module cache, adds the
+# files and builds against the copy (go build -modfile), so they compile as part
+# of the module without vendoring it. A module whose version moves (go.mod bump)
+# must be rechecked: the build fails if a listed module is not in the build.
+#
