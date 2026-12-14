@@ -9,3 +9,7 @@
 # x/sys/unix: mmap, flock, setsockopt, madvise/msync/mlock, isatty
 golang.org/x/sys unix/syscall_haiku_compat.go golang.org/x/sys/unix/syscall_haiku_compat.go
 golang.org/x/sys unix/asm_haiku_arm64.s golang.org/x/sys/unix/asm_haiku_arm64.s
+# go-isatty: IsTerminal via libroot isatty(3)
+github.com/mattn/go-isatty isatty_haiku.go github.com/mattn/go-isatty/isatty_haiku.go
+# mmap-go: the unix implementation, tagged haiku
+github.com/edsrzf/mmap-go mmap_haiku.go github.com/edsrzf/mmap-go/mmap_haiku.go
