@@ -1,0 +1,68 @@
+# amazon-cloudwatch-agent for Haiku (DeBeOS) on arm64
+
+This fork holds the haiku/arm64 port of the Amazon CloudWatch agent, for
+[DeBeOS](https://github.com/felipedbene/Haiku-Graviton) (Haiku on AWS Graviton).
+Tracking issue: [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Graviton/issues/1205).
+
+- **Branch `haiku/<upstream tag>`**, for example `haiku/v1.300075.0`: upstream's
+  release tag plus the port, one commit per concern.
+- **Tags `<upstream tag>-haiku.<N>`**: what DeBeOS builds from.
+- The default branch is upstream's, untouched.
+
+## What works
+
+| Part | State |
+|---|---|
+| `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64` |
+| CloudWatch Logs (tail files) | Works. Polling file watcher |
+| Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend, so these inputs return nothing |
+| `run_as_user` | Only `root` or the current user |
+| `ethtool`, `linux_sysctl_fs`, Windows inputs | Not on Haiku |
+
+## How the port is built
+
+Upstream does not vendor its 600+ modules, and this fork doesn't either. The
+agent's own changes are ordinary commits. Fixes to third-party modules live in
+`haiku/overlay/`, listed in `haiku/overlay.txt`:
+
+| Module | Fix |
+|---|---|
+| `golang.org/x/sys` | `unix` for haiku: mmap, flock, setsockopt (from `syscall`), madvise/msync/mlock/isatty (libroot via `sysvicall6`) |
+| `github.com/mattn/go-isatty` | `IsTerminal` via libroot `isatty(3)` |
+| `github.com/edsrzf/mmap-go` | the unix backend, tagged haiku |
+| `github.com/prometheus/prometheus` | flock lock file; statfs without `f_type` (replaces 2 files) |
+| `gopkg.in/fsnotify.v1` | polling backend, from [felipedbene/amazon-ssm-agent](https://github.com/felipedbene/amazon-ssm-agent) |
+
+`haiku/build.sh` copies each listed module out of the module cache at the
+version `go.mod` selects, adds the files, and builds with a temporary go.mod
+(`-modfile`) that replaces only those modules. The checked-in `go.mod` and
+`go.sum` stay upstream's; every other module is verified against `go.sum`.
+
+When a rebase moves one of these modules to a new version, check its overlay
+files against the new version. The replacement files (prometheus `statfs*.go`)
+must be regenerated from the new copies.
+
+## Build
+
+You need the haiku/arm64 Go toolchain: [korli/go](https://github.com/korli/go)
+at `go1.26.1-haiku1` with every `graviton/go-arm64/patches/0*.patch` from
+Haiku-Graviton. Cross from Linux (`./make.bash` gives a host toolchain that
+targets haiku), or natively on DeBeOS (`pkgman install golang`).
+
+```sh
+haiku/build.sh OUTDIR       # OUTDIR/amazon-cloudwatch-agent, OUTDIR/config-translator
+```
+
+## Run (by hand, logs only)
+
+Paths are under `/boot/system/non-packaged/amazon-cloudwatch-agent`
+(`tool/paths/paths_haiku.go`), since Haiku has no `/opt`.
+
+```sh
+config-translator --input config.json --input-dir /nonexistent --mode ec2 \
+  --output agent.toml --config common-config.toml --multi-config default
+amazon-cloudwatch-agent -config agent.toml -otelconfig agent.yaml
+```
+
+The instance role needs `CloudWatchAgentServerPolicy` (DeBeOS's
+`ssm-instance-profile` has it).
