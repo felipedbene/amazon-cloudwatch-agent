@@ -6,3 +6,6 @@
 # of the module without vendoring it. A module whose version moves (go.mod bump)
 # must be rechecked: the build fails if a listed module is not in the build.
 #
+# x/sys/unix: mmap, flock, setsockopt, madvise/msync/mlock, isatty
+golang.org/x/sys unix/syscall_haiku_compat.go golang.org/x/sys/unix/syscall_haiku_compat.go
+golang.org/x/sys unix/asm_haiku_arm64.s golang.org/x/sys/unix/asm_haiku_arm64.s
