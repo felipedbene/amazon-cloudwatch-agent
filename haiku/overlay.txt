@@ -17,3 +17,5 @@ github.com/edsrzf/mmap-go mmap_haiku.go github.com/edsrzf/mmap-go/mmap_haiku.go
 github.com/prometheus/prometheus tsdb/fileutil/flock_haiku.go github.com/prometheus/prometheus/tsdb/fileutil/flock_haiku.go
 github.com/prometheus/prometheus util/runtime/statfs_default.go github.com/prometheus/prometheus/util/runtime/statfs_default.go
 github.com/prometheus/prometheus util/runtime/statfs.go github.com/prometheus/prometheus/util/runtime/statfs.go
+# fsnotify v1 (log tailing): polling backend, from felipedbene/amazon-ssm-agent
+gopkg.in/fsnotify.v1 haiku.go gopkg.in/fsnotify.v1/haiku.go
