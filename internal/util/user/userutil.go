@@ -11,12 +11,14 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+
+	"github.com/aws/amazon-cloudwatch-agent/internal/agentdir"
 )
 
 var (
-	agentLogDir = "/opt/aws/amazon-cloudwatch-agent/logs"
-	agentVarDir = "/opt/aws/amazon-cloudwatch-agent/var"
-	agentEtcDir = "/opt/aws/amazon-cloudwatch-agent/etc"
+	agentLogDir = agentdir.Unix + "/logs"
+	agentVarDir = agentdir.Unix + "/var"
+	agentEtcDir = agentdir.Unix + "/etc"
 )
 
 type ChownFunc func(name string, uid, gid int) error

@@ -1,15 +1,19 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT
 
-//go:build linux || darwin
-// +build linux darwin
+//go:build linux || darwin || haiku
+// +build linux darwin haiku
 
 package paths
 
-import "path/filepath"
+import (
+	"path/filepath"
+
+	"github.com/aws/amazon-cloudwatch-agent/internal/agentdir"
+)
 
 const (
-	AgentDir             = "/opt/aws/amazon-cloudwatch-agent"
+	AgentDir             = agentdir.Unix
 	BinaryDir            = "bin"
 	ConfigDir            = "amazon-cloudwatch-agent.d"
 	TranslatorBinaryName = "config-translator"

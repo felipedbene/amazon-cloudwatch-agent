@@ -22,6 +22,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/ec2/imds"
 
 	configaws "github.com/aws/amazon-cloudwatch-agent/cfg/aws"
+	"github.com/aws/amazon-cloudwatch-agent/internal/agentdir"
 	"github.com/aws/amazon-cloudwatch-agent/internal/ec2metadataprovider"
 	"github.com/aws/amazon-cloudwatch-agent/tool/data/interfaze"
 	"github.com/aws/amazon-cloudwatch-agent/tool/runtime"
@@ -50,7 +51,7 @@ func getBackupDir() string {
 	case "windows":
 		return filepath.Join(os.Getenv("APPDATA"), "Amazon", "CloudWatchAgent", "etc", "backup-configs")
 	default:
-		return "/opt/aws/amazon-cloudwatch-agent/etc/backup-configs"
+		return agentdir.Unix + "/etc/backup-configs"
 	}
 }
 func FileBackup(filePath string, dirPath string) error {

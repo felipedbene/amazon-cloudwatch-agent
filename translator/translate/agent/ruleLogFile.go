@@ -6,13 +6,14 @@ package agent
 import (
 	"fmt"
 
+	"github.com/aws/amazon-cloudwatch-agent/internal/agentdir"
 	"github.com/aws/amazon-cloudwatch-agent/translator"
 	"github.com/aws/amazon-cloudwatch-agent/translator/config"
 	"github.com/aws/amazon-cloudwatch-agent/translator/context"
 	"github.com/aws/amazon-cloudwatch-agent/translator/util"
 )
 
-const Linux_Darwin_Default_Log_Dir = "/opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudwatch-agent.log"
+const Linux_Darwin_Default_Log_Dir = agentdir.Unix + "/logs/amazon-cloudwatch-agent.log"
 
 type Logfile struct {
 }

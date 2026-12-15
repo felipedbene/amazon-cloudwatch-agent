@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/aws/amazon-cloudwatch-agent/internal/agentdir"
 	"github.com/aws/amazon-cloudwatch-agent/translator"
 	"github.com/aws/amazon-cloudwatch-agent/translator/config"
 )
@@ -20,7 +21,7 @@ const (
 
 	yamlFileMode = 0644
 
-	linuxDownloadingPath   = "/opt/aws/amazon-cloudwatch-agent/etc/"
+	linuxDownloadingPath   = agentdir.Unix + "/etc/"
 	windowsDownloadingPath = "\\Amazon\\AmazonCloudWatchAgent\\"
 )
 
