@@ -56,12 +56,18 @@ haiku/build.sh OUTDIR       # OUTDIR/amazon-cloudwatch-agent, OUTDIR/config-tran
 ## Run (by hand, logs only)
 
 Paths are under `/boot/system/non-packaged/amazon-cloudwatch-agent`
-(`tool/paths/paths_haiku.go`), since Haiku has no `/opt`.
+(`internal/agentdir`), since Haiku has no `/opt`. The translator reads JSON
+configs only from `--input-dir`.
 
 ```sh
-config-translator --input config.json --input-dir /nonexistent --mode ec2 \
-  --output agent.toml --config common-config.toml --multi-config default
-amazon-cloudwatch-agent -config agent.toml -otelconfig agent.yaml
+D=/boot/system/non-packaged/amazon-cloudwatch-agent
+mkdir -p $D/bin $D/etc/amazon-cloudwatch-agent.d $D/logs
+cp OUTDIR/amazon-cloudwatch-agent OUTDIR/config-translator $D/bin/
+cp config.json $D/etc/amazon-cloudwatch-agent.d/config.json
+$D/bin/config-translator --input-dir $D/etc/amazon-cloudwatch-agent.d --mode ec2 \
+  --output $D/etc/amazon-cloudwatch-agent.toml --multi-config default
+$D/bin/amazon-cloudwatch-agent -config $D/etc/amazon-cloudwatch-agent.toml \
+  -otelconfig $D/etc/amazon-cloudwatch-agent.yaml -envconfig $D/etc/env-config.json
 ```
 
 The instance role needs `CloudWatchAgentServerPolicy` (DeBeOS's
