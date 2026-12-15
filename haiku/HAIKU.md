@@ -15,7 +15,7 @@ Tracking issue: [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Gravi
 |---|---|
 | `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64`, cross from Linux and natively |
 | CloudWatch Logs (tail files) | Works (Haiku-Graviton#1205 evidence). Polling file watcher |
-| EC2 network check at start | Logs `No available network interface` after 5 s and goes on: Go's `net.Interfaces` on Haiku reports no up flag |
+| EC2 network check at start | Logs `No available network interface` after 5 s, then goes on to IMDS: the haiku Go toolchain's `net.Interfaces()` returns an empty list (a toolchain gap, not this fork's) |
 | Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend, so these inputs return nothing |
 | `run_as_user` | Only `root` or the current user |
 | `ethtool`, `linux_sysctl_fs`, Windows inputs | Not on Haiku |
