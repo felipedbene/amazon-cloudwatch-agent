@@ -13,8 +13,9 @@ Tracking issue: [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Gravi
 
 | Part | State |
 |---|---|
-| `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64` |
-| CloudWatch Logs (tail files) | Works. Polling file watcher |
+| `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64`, cross from Linux and natively |
+| CloudWatch Logs (tail files) | Works (Haiku-Graviton#1205 evidence). Polling file watcher |
+| EC2 network check at start | Logs `No available network interface` after 5 s and goes on: Go's `net.Interfaces` on Haiku reports no up flag |
 | Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend, so these inputs return nothing |
 | `run_as_user` | Only `root` or the current user |
 | `ethtool`, `linux_sysctl_fs`, Windows inputs | Not on Haiku |
@@ -62,7 +63,7 @@ configs only from `--input-dir`.
 ```sh
 D=/boot/system/non-packaged/amazon-cloudwatch-agent
 mkdir -p $D/bin $D/etc/amazon-cloudwatch-agent.d $D/logs
-cp OUTDIR/amazon-cloudwatch-agent OUTDIR/config-translator $D/bin/
+cp OUTDIR/amazon-cloudwatch-agent OUTDIR/config-translator OUTDIR/CWAGENT_VERSION $D/bin/
 cp config.json $D/etc/amazon-cloudwatch-agent.d/config.json
 $D/bin/config-translator --input-dir $D/etc/amazon-cloudwatch-agent.d --mode ec2 \
   --output $D/etc/amazon-cloudwatch-agent.toml --multi-config default

@@ -57,4 +57,7 @@ for cmd in amazon-cloudwatch-agent config-translator; do
 	echo "== $cmd =="
 	go build -modfile="$MODFILE" -trimpath -ldflags "$LDFLAGS" -o "$OUT/$cmd" "./cmd/$cmd"
 done
+# The agent reads its version from CWAGENT_VERSION next to the binary
+# (internal/version), as upstream's packages ship it; install it alongside.
+printf '%s\n' "${VERSION#v}" > "$OUT/CWAGENT_VERSION"
 echo "== built $VERSION for haiku/arm64 in $OUT =="
