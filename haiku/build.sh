@@ -1,5 +1,6 @@
 #!/bin/sh
-# haiku/build.sh OUTDIR -- cross-build amazon-cloudwatch-agent for haiku/arm64.
+# haiku/build.sh OUTDIR -- build amazon-cloudwatch-agent, config-translator and
+# config-downloader for haiku/arm64 (cross from Linux or natively).
 #
 # Needs the haiku/arm64 Go toolchain first on PATH (korli/go go1.26.1-haiku1 plus
 # every felipedbene/Haiku-Graviton graviton/go-arm64/patches/0*.patch). See
@@ -53,7 +54,9 @@ done < "$LIST"
 
 VERSION="${VERSION:-$(git describe --tags --always)}"
 LDFLAGS="-s -w -X github.com/aws/amazon-cloudwatch-agent/cfg/agentinfo.VersionStr=$VERSION"
-for cmd in amazon-cloudwatch-agent config-translator; do
+# config-downloader fetches a JSON config (ssm:<parameter>, file:, default)
+# for amazon-cloudwatch-agent-ctl fetch-config / append-config.
+for cmd in amazon-cloudwatch-agent config-translator config-downloader; do
 	echo "== $cmd =="
 	go build -modfile="$MODFILE" -trimpath -ldflags "$LDFLAGS" -o "$OUT/$cmd" "./cmd/$cmd"
 done

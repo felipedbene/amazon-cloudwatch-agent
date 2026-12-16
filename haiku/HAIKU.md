@@ -16,7 +16,7 @@ Tracking issue: [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Gravi
 | `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64`, cross from Linux and natively |
 | CloudWatch Logs (tail files) | Works (Haiku-Graviton#1205 evidence). Polling file watcher |
 | EC2 network check at start | Logs `No available network interface` after 5 s, then goes on to IMDS: the haiku Go toolchain's `net.Interfaces()` returns an empty list (a toolchain gap, not this fork's) |
-| Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend, so these inputs return nothing |
+| Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend. The translator drops these inputs on haiku with one `I!` line each (`translator/cmdutil/haiku_hostmetrics.go`), so they neither log errors every interval nor publish 0/0. statsd, collectd and otlp stay |
 | `run_as_user` | Only `root` or the current user |
 | `ethtool`, `linux_sysctl_fs`, Windows inputs | Not on Haiku |
 
@@ -51,7 +51,7 @@ Haiku-Graviton. Cross from Linux (`./make.bash` gives a host toolchain that
 targets haiku), or natively on DeBeOS (`pkgman install golang`).
 
 ```sh
-haiku/build.sh OUTDIR       # OUTDIR/amazon-cloudwatch-agent, OUTDIR/config-translator
+haiku/build.sh OUTDIR       # OUTDIR/{amazon-cloudwatch-agent,config-translator,config-downloader,CWAGENT_VERSION}
 ```
 
 ## Run (by hand, logs only)
