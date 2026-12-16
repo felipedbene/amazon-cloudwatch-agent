@@ -32,6 +32,7 @@ func ResetContext() {
 
 type Context struct {
 	os                  string
+	requestedOs         string
 	inputJsonFilePath   string
 	inputJsonDirPath    string
 	multiConfig         string
@@ -53,7 +54,14 @@ func (ctx *Context) Os() string {
 }
 
 func (ctx *Context) SetOs(os string) {
+	ctx.requestedOs = os
 	ctx.os = config.ToValidOs(os)
+}
+
+// RequestedOs is the OS as given to SetOs (the -os flag), before ToValidOs maps
+// it: haiku stays haiku here, where Os() says linux. Haiku-Graviton#1205.
+func (ctx *Context) RequestedOs() string {
+	return ctx.requestedOs
 }
 
 func (ctx *Context) InputJsonFilePath() string {

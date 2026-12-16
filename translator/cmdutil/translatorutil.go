@@ -227,9 +227,16 @@ func GenerateMergedJsonConfigMap(ctx *context.Context) (map[string]interface{}, 
 	}
 
 	// Haiku: drop the host metric inputs that have no backend there yet,
-	// before both the TOML and the YAML translation see them.
-	if s := haikuDroppedSummary(dropUnsupportedHostMetrics(mergedJsonConfigMap, runtime.GOOS)); s != "" {
-		fmt.Println(s)
+	// before both the TOML and the YAML translation see them, and refuse a
+	// config the drop left with nothing to run.
+	if haikuTarget(runtime.GOOS, ctx.RequestedOs()) {
+		dropped := dropUnsupportedHostMetrics(mergedJsonConfigMap, "haiku")
+		if s := haikuDroppedSummary(dropped); s != "" {
+			fmt.Println(s)
+		}
+		if err := haikuCheckSomethingToRun(mergedJsonConfigMap, dropped, foundYAML); err != nil {
+			return nil, err
+		}
 	}
 
 	// Json Schema Validation by gojsonschema

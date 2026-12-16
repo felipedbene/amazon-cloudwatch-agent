@@ -16,9 +16,19 @@ Tracking issue: [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Gravi
 | `amazon-cloudwatch-agent`, `config-translator` | Compile for `GOOS=haiku GOARCH=arm64`, cross from Linux and natively |
 | CloudWatch Logs (tail files) | Works (Haiku-Graviton#1205 evidence). Polling file watcher |
 | EC2 network check at start | Logs `No available network interface` after 5 s, then goes on to IMDS: the haiku Go toolchain's `net.Interfaces()` returns an empty list (a toolchain gap, not this fork's) |
-| Host metrics (cpu, mem, disk, net, ...) | **Not yet.** gopsutil has no Haiku backend. The translator drops these inputs on haiku with one `I!` line each (`translator/cmdutil/haiku_hostmetrics.go`), so they neither log errors every interval nor publish 0/0. statsd, collectd and otlp stay |
+| Host metrics (cpu, mem, disk, net, procstat, ...) | **Not yet.** gopsutil has no Haiku backend. The translator drops these inputs on haiku with one `I!` line each (`translator/cmdutil/haiku_hostmetrics.go`), so they neither log errors every interval nor publish 0/0. statsd, collectd and otlp stay. If the drop leaves nothing to run (no metrics input, no logs, no traces, no OTel YAML), as with upstream's default config (`mem` and `disk` only), config-translator exits 1 with `haiku: nothing is left to run` instead of writing a config the agent would exit on |
 | `run_as_user` | Only `root` or the current user |
 | `ethtool`, `linux_sysctl_fs`, Windows inputs | Not on Haiku |
+
+### Which configs get the drop
+
+The drop applies when config-translator runs on haiku (`runtime.GOOS`), or
+when it is given `-os haiku` on any OS. The second case is for translating a
+DeBeOS config on Linux. The translator's context maps haiku to linux for its
+rules (`config.ToValidOs`), so the check reads the `-os` flag as given
+(`Context.RequestedOs`). Without `-os haiku`, a config translated on Linux keeps
+its host metric inputs. `amazon-cloudwatch-agent-ctl` on DeBeOS always
+translates on the box, so the drop applies there either way.
 
 ## How the port is built
 
