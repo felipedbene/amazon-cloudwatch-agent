@@ -1,3 +1,39 @@
+> ## This fork: the Haiku (DeBeOS) arm64 port
+>
+> This is [felipedbene/amazon-cloudwatch-agent](https://github.com/felipedbene/amazon-cloudwatch-agent),
+> a fork of [aws/amazon-cloudwatch-agent](https://github.com/aws/amazon-cloudwatch-agent) that ports
+> the agent to `GOOS=haiku GOARCH=arm64` for [DeBeOS](https://github.com/felipedbene/Haiku-Graviton)
+> (Haiku on AWS Graviton). It is not an AWS project. Tracking issue:
+> [Haiku-Graviton#1205](https://github.com/felipedbene/Haiku-Graviton/issues/1205).
+> Everything below this box is upstream's README, unchanged.
+>
+> - **Branches and tags.** `main` mirrors upstream, untouched. The port is on `haiku/<upstream tag>`
+>   (e.g. `haiku/v1.300075.0`): upstream's release tag plus one commit per concern. Releases are the
+>   annotated tags `<upstream tag>-haiku.<N>`.
+> - **What DeBeOS builds.** Haiku-Graviton pins one tag and its commit in
+>   [`graviton/go-arm64/cloudwatch-agent/SOURCE`](https://github.com/felipedbene/Haiku-Graviton/blob/graviton/graviton/go-arm64/cloudwatch-agent/SOURCE),
+>   which is authoritative. The branch head may be
+>   ahead of the pinned tag with docs-only commits such as this one; the pin keeps pointing at the
+>   tag's commit.
+> - **Works on Haiku:** CloudWatch Logs (file tailing, polling watcher), the StatsD (and collectd)
+>   listeners, the config translator (haiku maps to linux rules), `config-downloader`, and, through
+>   the Haiku `amazon-cloudwatch-agent-ctl` that Haiku-Graviton's `amazon_cloudwatch_agent` hpkg
+>   ships, `fetch-config` from SSM Parameter Store and the `AmazonCloudWatch-ManageAgent` document.
+> - **Off on Haiku:** host metric inputs (cpu, mem, disk, diskio, net, netstat, swap, processes,
+>   procstat, ...). gopsutil has no Haiku backend yet, so the translator drops them with one `I!`
+>   line each, and refuses a config left with nothing to run. DeBeOS host metrics come from
+>   `debeos-cloudwatch` until the gopsutil port (Haiku-Graviton#1205 step 4).
+> - **Build:** `haiku/build.sh OUTDIR` with the haiku/arm64 Go toolchain; third-party fixes are an
+>   overlay in `haiku/overlay/`, and `go.mod`/`go.sum` stay upstream's. Details:
+>   [`haiku/HAIKU.md`](haiku/HAIKU.md). The hpkg recipe, ctl and launch files live in
+>   [Haiku-Graviton `graviton/go-arm64/cloudwatch-agent/`](https://github.com/felipedbene/Haiku-Graviton/blob/graviton/graviton/go-arm64/cloudwatch-agent/README.md).
+> - **Change or rebase.** A fix: PR against `haiku/<upstream tag>`, merge, tag
+>   `<upstream tag>-haiku.<N+1>` on the tip, then move the pin in Haiku-Graviton (`SOURCE` plus a
+>   PackageInfo revision bump; its SOPs 13.14). A new upstream release: branch
+>   `haiku/<new tag>` off upstream's tag, replay the port commits onto it, re-check each
+>   `haiku/overlay.txt` module whose version moved (see `haiku/HAIKU.md`), build, tag
+>   `<new tag>-haiku.1`, then move the pin. Never move or retag a published `-haiku.<N>` tag.
+
 # Amazon CloudWatch Agent
 The Amazon CloudWatch Agent is software developed for the [CloudWatch Agent](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html)
 
