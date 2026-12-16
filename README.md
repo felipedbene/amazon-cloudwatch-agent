@@ -12,7 +12,7 @@
 >   annotated tags `<upstream tag>-haiku.<N>`.
 > - **What DeBeOS builds.** Haiku-Graviton pins one tag and its commit in
 >   [`graviton/go-arm64/cloudwatch-agent/SOURCE`](https://github.com/felipedbene/Haiku-Graviton/blob/graviton/graviton/go-arm64/cloudwatch-agent/SOURCE),
->   which is authoritative (it is `v1.300075.0-haiku.2` as this is written). The branch head may be
+>   which is authoritative. The branch head may be
 >   ahead of the pinned tag with docs-only commits such as this one; the pin keeps pointing at the
 >   tag's commit.
 > - **Works on Haiku:** CloudWatch Logs (file tailing, polling watcher), the StatsD (and collectd)
