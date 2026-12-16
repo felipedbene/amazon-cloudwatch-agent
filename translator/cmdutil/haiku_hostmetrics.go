@@ -1,0 +1,81 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT
+
+package cmdutil
+
+import (
+	"fmt"
+	"log"
+	"sort"
+)
+
+// haikuUnsupportedInputs are the metrics_collected inputs that cannot work on
+// Haiku yet. All but the last two read host counters through gopsutil, which
+// has no Haiku backend: every copy in the build resolves to its
+// *_fallback.go, so cpu, mem, disk, diskio, net, netstat and swap log
+// "not implemented yet" every interval, and processes publishes 0/0, which is
+// wrong rather than missing. ethtool and nvidia_gpu need Linux interfaces that
+// Haiku does not have. Haiku-Graviton#1205 tracks the gopsutil backend; until
+// then DeBeOS host metrics come from debeos-cloudwatch (namespace DeBeOS/Host).
+var haikuUnsupportedInputs = map[string]bool{
+	"cpu":        true,
+	"disk":       true,
+	"diskio":     true,
+	"mem":        true,
+	"net":        true,
+	"netstat":    true,
+	"processes":  true,
+	"procstat":   true,
+	"swap":       true,
+	"ethtool":    true,
+	"nvidia_gpu": true,
+}
+
+// dropUnsupportedHostMetrics removes the inputs in haikuUnsupportedInputs from
+// metrics.metrics_collected when goos is haiku, and logs one line per input so
+// the operator sees why a configured metric never arrives. Other inputs
+// (statsd, collectd, otlp, ...) are kept. If no input is left, the whole
+// metrics section is removed, so the agent starts no metrics pipeline, exactly
+// as for a logs-only config. It returns the dropped input names, sorted. On
+// any other OS it changes nothing.
+func dropUnsupportedHostMetrics(jsonConfig map[string]interface{}, goos string) []string {
+	if goos != "haiku" || jsonConfig == nil {
+		return nil
+	}
+	metrics, ok := jsonConfig["metrics"].(map[string]interface{})
+	if !ok {
+		return nil
+	}
+	collected, ok := metrics["metrics_collected"].(map[string]interface{})
+	if !ok {
+		return nil
+	}
+	var dropped []string
+	for name := range collected {
+		if haikuUnsupportedInputs[name] {
+			dropped = append(dropped, name)
+		}
+	}
+	sort.Strings(dropped)
+	for _, name := range dropped {
+		delete(collected, name)
+		log.Printf("I! metrics_collected.%s is not supported on haiku yet (no gopsutil backend, "+
+			"Haiku-Graviton#1205); dropped from the config. DeBeOS host metrics come from "+
+			"debeos-cloudwatch (namespace DeBeOS/Host).", name)
+	}
+	if len(dropped) > 0 && len(collected) == 0 {
+		delete(jsonConfig, "metrics")
+		log.Printf("I! no supported metrics input is left on haiku; the agent runs without " +
+			"a metrics pipeline (logs, if configured, are unaffected).")
+	}
+	return dropped
+}
+
+// haikuDroppedSummary is the one-line summary printed to stdout, which the ctl
+// script shows to the operator (and AmazonCloudWatch-ManageAgent output).
+func haikuDroppedSummary(dropped []string) string {
+	if len(dropped) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("haiku: host metric inputs not supported yet, dropped: %v (Haiku-Graviton#1205)", dropped)
+}

@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/xeipuuv/gojsonschema"
@@ -223,6 +224,12 @@ func GenerateMergedJsonConfigMap(ctx *context.Context) (map[string]interface{}, 
 	mergedJsonConfigMap, err := jsonconfig.MergeJsonConfigMaps(jsonConfigMapMap, defaultConfig, ctx.MultiConfig())
 	if err != nil {
 		return nil, err
+	}
+
+	// Haiku: drop the host metric inputs that have no backend there yet,
+	// before both the TOML and the YAML translation see them.
+	if s := haikuDroppedSummary(dropUnsupportedHostMetrics(mergedJsonConfigMap, runtime.GOOS)); s != "" {
+		fmt.Println(s)
 	}
 
 	// Json Schema Validation by gojsonschema
